@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  layout:
+    name: Build layout release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build layout and installer
+        shell: powershell
+        run: .\build-installer.ps1
+
+      - name: Verify mappings
+        shell: powershell
+        run: .\verify.ps1 -BuildOnly
+
+      - name: Package release asset
+        shell: powershell
+        run: .\package-release.ps1
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $asset = "release\BelarusianLatinKeyboard-Setup-$tag.exe"
+          gh release create $tag `
+            $asset `
+            release\SHA256SUMS.txt `
+            --verify-tag `
+            --title "Belarusian Latin Keyboard $tag" `
+            --notes "Layout-only release for Windows 10/11 x64. See README.md for the AltGr mapping and installation notes." `

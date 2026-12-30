@@ -1,0 +1,17 @@
+# Build output
+/build/
+/dist/
+/release/
+/logs/
+*.log
+
+# Local Microsoft MSKLC toolchain and download cache
+/tools/
+
+# Local editor and OS files
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini

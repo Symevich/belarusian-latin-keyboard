@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    name: Build and verify keyboard layout
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build KBD DLLs
+        shell: powershell
+        run: .\build.ps1
+
+      - name: Verify mappings and binary tables
+        shell: powershell
+        run: .\verify.ps1 -BuildOnly
+
+      - name: Build installer
+        shell: powershell
+        run: .\build-installer.ps1 -SkipDllBuild
